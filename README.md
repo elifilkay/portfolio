@@ -4,7 +4,7 @@ An interactive portfolio with an **LLM-powered RAG assistant**: visitors can ask
 ("Which projects used LLMs?", "What did she do at Tüpraş?") and get answers grounded **only** in my CV
 and project data, with clickable source citations. Turkish / English.
 
-**Live demo:** _coming soon (Vercel)_ · **Author:** [Elif İlkay Özkan](https://www.linkedin.com/in/elif-ilkay-%C3%B6zkan) · [GitHub](https://github.com/elifilkay)
+**Live demo:** [elif-ilkay-ozkan-portfolio.vercel.app](https://elif-ilkay-ozkan-portfolio.vercel.app) · **Author:** [Elif İlkay Özkan](https://www.linkedin.com/in/elif-ilkay-%C3%B6zkan) · [GitHub](https://github.com/elifilkay)
 
 ![Portfolio hero](docs/screenshot-hero.jpg)
 
