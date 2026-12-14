@@ -4,10 +4,10 @@ export const ui = {
   tr: {
     nav: { about: "Hakkımda", assistant: "Asistan", experience: "Deneyim", projects: "Projeler", skills: "Beceriler", education: "Eğitim", contact: "İletişim" },
     hero: {
+      open: "LLM tabanlı asistan canlı · CV'me soru sorun",
       hi: "Merhaba, ben",
       askCta: "Yapay zekâ asistanıma sor",
       cv: "İletişime geç",
-      open: "AI Engineer / Software Engineer pozisyonlarına açığım",
       roles: ["Yapay Zekâ Mühendisi", "LLM & RAG geliştiricisi", "Veri Mühendisi", "Yazılım Mühendisi", "IT & OT Mühendisi"],
       scroll: "Kaydır",
       stats: { projects: "proje", ai: "yapay zekâ projesi", transform: "dijital dönüşüm projesine katkı", skills: "teknoloji" },
@@ -47,10 +47,10 @@ export const ui = {
   en: {
     nav: { about: "About", assistant: "Assistant", experience: "Experience", projects: "Projects", skills: "Skills", education: "Education", contact: "Contact" },
     hero: {
+      open: "LLM-powered assistant is live · Ask about my CV",
       hi: "Hi, I'm",
       askCta: "Ask my AI assistant",
       cv: "Get in touch",
-      open: "Open to AI Engineer / Software Engineer roles",
       roles: ["AI Engineer", "LLM & RAG builder", "Data Engineer", "Software Engineer", "IT & OT Engineer"],
       scroll: "Scroll",
       stats: { projects: "projects", ai: "AI projects", transform: "digital transformation projects contributed to", skills: "technologies" },

@@ -157,9 +157,9 @@ export default function Portfolio() {
         <section className="hero">
           <NeuralBackground />
           <div className="hero-inner">
-            <p className="status">
-              <span className="pulse" /> {t.hero.open}
-            </p>
+            <a className="status" href="#assistant">
+              <span className="pulse" /> {t.hero.open} <span className="arrow">→</span>
+            </a>
             <p className="eyebrow">{t.hero.hi}</p>
             <h1 className="name">
               {p.name.split(" ").map((w, i) => (
