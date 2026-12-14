@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Elif İlkay Özkan — Portfolyo + RAG Asistanı
 
-## Getting Started
+Next.js (App Router) ile kişisel portfolyo sitesi: Hakkımda, Deneyim, Projeler, Beceriler,
+Eğitim/Sertifikalar, İletişim bölümleri ve CV içeriğinden **yalnızca kaynaklı** yanıt veren bir
+yapay zekâ asistanı. Türkçe / İngilizce.
 
-First, run the development server:
+## Çalıştırma
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build:index   # CV parçalarını embedding'e çevirir → src/data/rag-index.json
+ollama serve          # yerel yedek model için (API anahtarı yoksa)
+npm run dev           # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ücretsiz Gemini ile denemek için aistudio.google.com'dan bir API anahtarı al, `.env.example` dosyasını `.env.local` olarak kopyalayıp `GEMINI_API_KEY` satırına yaz. (Claude ücretli ve isteğe bağlı: `ANTHROPIC_API_KEY`.)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Mimari (RAG akışı)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/content/profile.ts ──► src/lib/chunks.ts ──► scripts/build-index.ts ──► src/data/rag-index.json
+ (CV, TR+EN, tek kaynak)    (bölüm bazlı parçalar,   (multilingual-e5-small,      (parçalar + 384-boyutlu
+                             başlık bağlamıyla)        transformers.js / ONNX)      vektörler)
 
-## Learn More
+Soru ──► /api/chat ──► retrieve.ts: embedding kosinüs + BM25 (TR→EN terim genişletme)
+                       ──► alaka eşiği, en iyi ≤5 kaynak
+                       ──► prompt.ts: "yalnızca <sources> ile yanıtla, [n] ile atıf yap"
+                       ──► llm.ts: Gemini (GEMINI_API_KEY, ücretsiz) | Claude (isteğe bağlı) | Ollama (yerel)
+                       ──► model yoksa / hata verirse: CV'den doğrudan alıntılar
+                       ──► NDJSON akışı: kaynaklar + metin → arayüzde [n] → ilgili bölüme bağlantı
+```
 
-To learn more about Next.js, take a look at the following resources:
+- **Uydurmama:** model yalnızca getirilen parçaları görür; bilgi yoksa "CV'de yok" der.
+- **Gizlilik:** telefon numaraları ve referanslar `profile.ts`'e hiç girilmedi; dolayısıyla ne sitede
+  ne de asistanın erişebildiği verilerde yer alıyor.
+- **Kötüye kullanım koruması:** 500 karakter soru sınırı, IP başına 10 dakikada 20 soru,
+  `max_tokens` sınırı, sistem promptunda prompt-injection kuralları.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## İçerik güncelleme
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- CV değişince: `src/content/profile.ts` → `npm run build:index` (`npm run build` bunu otomatik yapar).
+- CV'de olmayan proje ayrıntıları: `content/knowledge/` (bkz. oradaki README).
 
-## Deploy on Vercel
+## Yayına alma (Vercel) — henüz yapılmadı
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Repoyu GitHub'a gönder, Vercel'de "Import Project".
+2. Environment Variables: `GEMINI_API_KEY` (ücretsiz kota; isteğe bağlı `GEMINI_MODEL`). Anahtar eklenmezse asistan yalnızca CV alıntılarıyla yanıt verir; ücretsiz kota dolduğunda da aynı moda geçer.
+3. Anthropic Console'da aylık harcama limiti koy.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Not: Sorgu embedding'i sunucuda transformers.js ile hesaplanır; ilk istekte model (~120 MB)
+`/tmp`'ye indirilir (soğuk başlangıç birkaç saniye). Vercel fonksiyon boyutu sınırı dağıtımda kontrol edilmeli.
