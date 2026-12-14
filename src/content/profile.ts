@@ -147,12 +147,12 @@ export const profile = {
     },
     {
       id: "proj-portfolio",
-      name: { tr: "Bu Site — RAG Tabanlı Yapay Zekâ Portfolyo Asistanı", en: "This Site — RAG-Powered AI Portfolio Assistant" },
+      name: { tr: "Bu Site — LLM Tabanlı RAG Portfolyo Asistanı", en: "This Site — LLM-Powered RAG Portfolio Assistant" },
       ai: true,
-      tags: ["RAG", "Embeddings", "multilingual-e5", "BM25", "Gemini API", "Next.js", "TypeScript", "Transformers.js", "Streaming"],
+      tags: ["LLM", "RAG", "Gemini Embeddings", "BM25", "Gemini API", "Next.js", "TypeScript", "Streaming"],
       summary: {
-        tr: "Ziyaretçilerin CV'm hakkında soru sorabildiği, kaynak gösteren bir yapay zekâ asistanı. CV ve proje bilgileri Türkçe ve İngilizce parçalara bölünüp multilingual-e5 embedding'leriyle vektörleştiriliyor; anlamsal (kosinüs) ve anahtar kelime (BM25) aramasını birleştiren hibrit arama, Türkçe terimleri İngilizce karşılıklarıyla da arıyor. Bulunan parçalar Gemini'ye veriliyor; model yalnızca bu kaynaklardan, [n] atıflarıyla ve akış (streaming) hâlinde yanıt veriyor, bilgi yoksa uydurmuyor. Model kullanılamazsa CV alıntılarına geri dönüyor; telefon ve referans bilgileri hiç yayımlanmıyor. Next.js 16 ve TypeScript ile, canvas tabanlı animasyonlu bir arayüzle geliştirildi.",
-        en: "An AI assistant that lets visitors ask about my CV and cites its sources. CV and project content is split into Turkish and English chunks and embedded with multilingual-e5; hybrid search combines semantic (cosine) and keyword (BM25) retrieval and also searches Turkish terms by their English equivalents. Retrieved chunks are passed to Gemini, which answers only from them, with [n] citations, streamed, and says so when the information isn't there. If the model is unavailable it falls back to quoting the CV; phone numbers and references are never published. Built with Next.js 16 and TypeScript, with an animated canvas UI.",
+        tr: "Ziyaretçilerin CV'm hakkında soru sorabildiği, kaynak gösteren LLM tabanlı bir yapay zekâ asistanı. CV ve proje bilgileri Türkçe ve İngilizce parçalara bölünüp Gemini'nin çok dilli embedding modeliyle vektörleştiriliyor; anlamsal (kosinüs) ve anahtar kelime (BM25) aramasını birleştiren hibrit arama, Türkçe terimleri İngilizce karşılıklarıyla da arıyor. Bulunan parçalar Gemini'ye veriliyor; model yalnızca bu kaynaklardan, [n] atıflarıyla ve akış (streaming) hâlinde yanıt veriyor, bilgi yoksa uydurmuyor. Model kullanılamazsa CV alıntılarına geri dönüyor; telefon ve referans bilgileri hiç yayımlanmıyor. Next.js 16 ve TypeScript ile, canvas tabanlı animasyonlu bir arayüzle geliştirildi.",
+        en: "An LLM-powered assistant that lets visitors ask about my CV and cites its sources. CV and project content is split into Turkish and English chunks and embedded with Gemini's multilingual embedding model; hybrid search combines semantic (cosine) and keyword (BM25) retrieval and also searches Turkish terms by their English equivalents. Retrieved chunks are passed to Gemini, which answers only from them, with [n] citations, streamed, and says so when the information isn't there. If the model is unavailable it falls back to quoting the CV; phone numbers and references are never published. Built with Next.js 16 and TypeScript, with an animated canvas UI.",
       },
     },
     {

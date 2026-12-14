@@ -185,7 +185,6 @@ export default function Portfolio() {
                 <div key={s.label} className="stat">
                   <b className="grad">
                     <CountUp to={s.n} />
-                    {s.n >= 10 ? "+" : ""}
                   </b>
                   <span>{s.label}</span>
                 </div>

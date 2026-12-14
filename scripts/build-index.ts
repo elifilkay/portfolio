@@ -1,5 +1,6 @@
 // Builds src/data/rag-index.json: every chunk + its embedding vector.
-// Run with:  npm run build:index   (re-run whenever profile.ts or content/knowledge changes)
+// Run with:  npm run build:index   (needs GEMINI_API_KEY in .env.local; re-run and commit the
+// result whenever profile.ts or content/knowledge changes; the deployed site reads this file).
 
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,8 +19,20 @@ const chunks = buildChunks(notes);
 console.log(`Embedding ${chunks.length} chunks with ${EMBED_MODEL} …`);
 
 const vectors: number[][] = [];
-for (let i = 0; i < chunks.length; i += 16) {
-  vectors.push(...(await embed(chunks.slice(i, i + 16).map((c) => c.text), "passage")));
+for (let i = 0; i < chunks.length; i += 32) {
+  const batch = chunks.slice(i, i + 32).map((c) => c.text);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      vectors.push(...(await embed(batch, "passage")));
+      break;
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      console.warn(`  batch ${i / 32 + 1} failed (${err instanceof Error ? err.message.slice(0, 80) : err}), retrying…`);
+      // Free-tier quota is per minute: back off long enough for it to refill.
+      const rateLimited = err instanceof Error && err.message.includes(" 429");
+      await new Promise((r) => setTimeout(r, (rateLimited ? 30_000 : 2_000) * attempt));
+    }
+  }
 }
 
 const index = {

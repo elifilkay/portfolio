@@ -72,14 +72,21 @@ const EXPANSIONS: [RegExp, string][] = [
 ];
 
 export async function retrieve(query: string, lang: Lang, k = 5): Promise<Source[]> {
-  const [qv] = await embed([query], "query");
-  const dense = chunks.map((c) => dot(qv, c.vector));
+  // If the embedding API is unavailable (quota, network), fall back to keyword search only.
+  let dense: number[];
+  try {
+    const [qv] = await embed([query], "query");
+    dense = chunks.map((c) => dot(qv, c.vector));
+  } catch (err) {
+    console.error("[retrieve] embedding failed, using BM25 only:", err instanceof Error ? err.message : err);
+    dense = chunks.map(() => 0);
+  }
   const folded = fold(query);
   const expanded = [query, ...EXPANSIONS.filter(([re]) => re.test(folded)).map(([, terms]) => terms)].join(" ");
   const lex = bm25(expanded);
   const maxLex = Math.max(...lex);
 
-  // Raw cosine (e5 scores sit in a narrow ~0.75–0.85 band) plus a small lexical bonus.
+  // Raw cosine (Gemini scores sit in a narrow ~0.6–0.75 band) plus a small lexical bonus.
   const scored = chunks.map((c, i) => ({ c, score: dense[i] + (maxLex > 0 ? 0.06 * (lex[i] / maxLex) : 0) }));
 
   // One copy per chunk: score = best of its TR/EN versions, text = visitor's language.

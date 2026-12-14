@@ -1,51 +1,73 @@
-# Elif İlkay Özkan — Portfolyo + RAG Asistanı
+# Elif İlkay Özkan — LLM-Powered Portfolio
 
-Next.js (App Router) ile kişisel portfolyo sitesi: Hakkımda, Deneyim, Projeler, Beceriler,
-Eğitim/Sertifikalar, İletişim bölümleri ve CV içeriğinden **yalnızca kaynaklı** yanıt veren bir
-yapay zekâ asistanı. Türkçe / İngilizce.
+An interactive portfolio with an **LLM-powered RAG assistant**: visitors can ask questions about my CV
+("Which projects used LLMs?", "What did she do at Tüpraş?") and get answers grounded **only** in my CV
+and project data, with clickable source citations. Turkish / English.
 
-## Çalıştırma
+**Live demo:** _coming soon (Vercel)_ · **Author:** [Elif İlkay Özkan](https://www.linkedin.com/in/elif-ilkay-%C3%B6zkan) · [GitHub](https://github.com/elifilkay)
+
+![Portfolio hero](docs/screenshot-hero.jpg)
+
+![RAG assistant answering with citations](docs/screenshot-assistant.jpg)
+
+## Highlights
+
+- **Retrieval-Augmented Generation** over my own CV: chunking → embeddings → hybrid retrieval → grounded generation.
+- **Hybrid search:** dense cosine similarity (Gemini multilingual embeddings) + **BM25** keyword scoring, with Turkish→English term expansion and a relevance cutoff.
+- **Grounded & cited:** the model sees only retrieved sources, cites them as `[n]`, and says "not in the CV" instead of guessing. Citations link to the matching section of the page.
+- **Resilient:** model fallback chain, 20 s timeout, keyword-only retrieval if embeddings fail, and an extractive "CV excerpts" answer if no LLM is available — the site never breaks.
+- **Safe by design:** phone numbers and references are never in the data; prompt-injection rules, input limits and per-IP rate limiting.
+- **Streaming UI:** answers stream token by token (NDJSON) into a terminal-style chat.
+- **Animated design:** canvas neural-network hero, aurora background, scroll reveals, 3D-tilt cards, responsive, `prefers-reduced-motion` aware.
+
+## Architecture
+
+```
+src/content/profile.ts ─► src/lib/chunks.ts ─► scripts/build-index.ts ─► src/data/rag-index.json
+ (single source of truth,   (TR + EN chunks with     (Gemini embeddings,         (72 chunks ×
+  CV + projects, TR/EN)      section headers)          gemini-embedding-001)       768-dim vectors)
+
+Question ─► /api/chat ─► retrieve.ts   cosine + BM25, TR→EN expansion, cutoff, ≤5 sources
+                     ─► prompt.ts     "answer only from <sources>, cite [n], no guessing"
+                     ─► llm.ts        Gemini Flash (free tier) → fallback models → CV excerpts
+                     ─► NDJSON stream  sources + text → UI renders [n] as links to page sections
+```
+
+| Layer | Tech |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| LLM | Google Gemini Flash (free tier); optional Claude / local Ollama providers |
+| Embeddings | `gemini-embedding-001` (multilingual, 768 dims) |
+| Retrieval | Cosine similarity + BM25, query expansion, relevance cutoff |
+| UI | Hand-written CSS, HTML Canvas animation, Space Grotesk / Inter / JetBrains Mono |
+
+## Run locally
 
 ```bash
 npm install
-npm run build:index   # CV parçalarını embedding'e çevirir → src/data/rag-index.json
-ollama serve          # yerel yedek model için (API anahtarı yoksa)
-npm run dev           # http://localhost:3000
+cp .env.example .env.local      # add your free GEMINI_API_KEY from https://aistudio.google.com
+npm run build:index             # embeds the CV chunks → src/data/rag-index.json
+npm run dev                     # http://localhost:3000
 ```
 
-Ücretsiz Gemini ile denemek için aistudio.google.com'dan bir API anahtarı al, `.env.example` dosyasını `.env.local` olarak kopyalayıp `GEMINI_API_KEY` satırına yaz. (Claude ücretli ve isteğe bağlı: `ANTHROPIC_API_KEY`.)
+Without a key the assistant uses a local Ollama model in development, or answers with CV excerpts in production.
 
-## Mimari (RAG akışı)
+## Updating content
 
-```
-src/content/profile.ts ──► src/lib/chunks.ts ──► scripts/build-index.ts ──► src/data/rag-index.json
- (CV, TR+EN, tek kaynak)    (bölüm bazlı parçalar,   (multilingual-e5-small,      (parçalar + 384-boyutlu
-                             başlık bağlamıyla)        transformers.js / ONNX)      vektörler)
+Edit `src/content/profile.ts` (or add notes under `content/knowledge/`), then run `npm run build:index`
+and commit the regenerated `src/data/rag-index.json`.
 
-Soru ──► /api/chat ──► retrieve.ts: embedding kosinüs + BM25 (TR→EN terim genişletme)
-                       ──► alaka eşiği, en iyi ≤5 kaynak
-                       ──► prompt.ts: "yalnızca <sources> ile yanıtla, [n] ile atıf yap"
-                       ──► llm.ts: Gemini (GEMINI_API_KEY, ücretsiz) | Claude (isteğe bağlı) | Ollama (yerel)
-                       ──► model yoksa / hata verirse: CV'den doğrudan alıntılar
-                       ──► NDJSON akışı: kaynaklar + metin → arayüzde [n] → ilgili bölüme bağlantı
-```
+## Deploy (Vercel)
 
-- **Uydurmama:** model yalnızca getirilen parçaları görür; bilgi yoksa "CV'de yok" der.
-- **Gizlilik:** telefon numaraları ve referanslar `profile.ts`'e hiç girilmedi; dolayısıyla ne sitede
-  ne de asistanın erişebildiği verilerde yer alıyor.
-- **Kötüye kullanım koruması:** 500 karakter soru sınırı, IP başına 10 dakikada 20 soru,
-  `max_tokens` sınırı, sistem promptunda prompt-injection kuralları.
+1. Import this repository on [vercel.com](https://vercel.com) (framework is detected automatically).
+2. Add the environment variable `GEMINI_API_KEY`.
+3. Deploy. Link previews (Open Graph image), sitemap and robots are generated automatically.
 
-## İçerik güncelleme
+---
 
-- CV değişince: `src/content/profile.ts` → `npm run build:index` (`npm run build` bunu otomatik yapar).
-- CV'de olmayan proje ayrıntıları: `content/knowledge/` (bkz. oradaki README).
+### Türkçe özet
 
-## Yayına alma (Vercel) — henüz yapılmadı
-
-1. Repoyu GitHub'a gönder, Vercel'de "Import Project".
-2. Environment Variables: `GEMINI_API_KEY` (ücretsiz kota; isteğe bağlı `GEMINI_MODEL`). Anahtar eklenmezse asistan yalnızca CV alıntılarıyla yanıt verir; ücretsiz kota dolduğunda da aynı moda geçer.
-3. Anthropic Console'da aylık harcama limiti koy.
-
-Not: Sorgu embedding'i sunucuda transformers.js ile hesaplanır; ilk istekte model (~120 MB)
-`/tmp`'ye indirilir (soğuk başlangıç birkaç saniye). Vercel fonksiyon boyutu sınırı dağıtımda kontrol edilmeli.
+CV'm hakkında soru sorulabilen, **LLM tabanlı RAG asistanı** içeren portfolyo sitesi. CV ve proje bilgileri
+parçalara bölünüp Gemini embedding'leriyle vektörleştiriliyor; anlamsal arama + BM25 ile ilgili parçalar
+bulunuyor ve Gemini yalnızca bu kaynaklardan, `[n]` atıflarıyla yanıt veriyor. Bilgi yoksa uydurmuyor;
+telefon ve referans bilgileri hiç yayımlanmıyor.
